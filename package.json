@@ -93,6 +93,7 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@ast-grep/napi": "0.37.0",
     "@opennextjs/cloudflare": "^1.15.1",
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/forms": "^0.5.10",
@@ -129,5 +130,10 @@
     "vercel": "^50.4.10",
     "webpack-obfuscator": "^3.5.1"
   },
-  "packageManager": "pnpm@10.14.0"
+  "packageManager": "pnpm@10.14.0",
+  "pnpm": {
+    "overrides": {
+      "@ast-grep/napi": "0.37.0"
+    }
+  }
 }
