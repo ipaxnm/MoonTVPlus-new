@@ -3,6 +3,7 @@ compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 main = "./cloudflare-worker.ts"
 minify = true
+pages_build_output_dir = ".open-next"
 
 # 静态资源配置
 # Cloudflare Workers Assets 用于服务静态文件
@@ -40,3 +41,6 @@ NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
 # cron 路由等任务真正结束再返回（CF 上不需要 Vercel 那套"先返回 202 再后台跑"）
 CRON_WAIT_FOR_COMPLETION = "true"
+# 登入驗證（localstorage 模式）
+USERNAME = "Admin"
+PASSWORD = "Admin@1234567890"
