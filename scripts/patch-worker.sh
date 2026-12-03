@@ -10,14 +10,16 @@ p = Path(".open-next/assets/_worker.js")
 s = p.read_text()
 
 anchor = "            // - `Request`s are handled by the Next server"
-patch = """            // Serve static assets directly from Pages edge network
-            try {
-                const assetResponse = await env.ASSETS.fetch(request);
-                if (assetResponse.status !== 404) {
-                    return assetResponse;
+patch = """            // Serve static assets directly from Pages edge network (skip API routes)
+            if (!url.pathname.startsWith('/api/')) {
+                try {
+                    const assetResponse = await env.ASSETS.fetch(request);
+                    if (assetResponse.status !== 404) {
+                        return assetResponse;
+                    }
+                } catch {
+                    // Fall through to Next.js handler
                 }
-            } catch {
-                // Fall through to Next.js handler
             }
 """
 
