@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 /**
  * 本地下载视频播放代理 API - 动态路由版本
  * 路径格式: /api/offline-download/local/[source]/[videoId]/[episodeIndex]/[file]
@@ -6,6 +7,8 @@
 import * as fs from 'fs';
 import { NextRequest, NextResponse } from 'next/server';
 import * as path from 'path';
+
+export const runtime = 'nodejs';
 
 import { getAuthInfoFromCookie } from '@/lib/auth';
 

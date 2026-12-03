@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 /**
  * 离线下载任务管理 API
  */
@@ -5,6 +6,8 @@
 import * as fs from 'fs';
 import { NextRequest, NextResponse } from 'next/server';
 import * as path from 'path';
+
+export const runtime = 'nodejs';
 
 import { getAuthInfoFromCookie } from '@/lib/auth';
 import { OfflineDownloader, OfflineDownloadTask } from '@/lib/offline-downloader';

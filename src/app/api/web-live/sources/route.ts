@@ -5,6 +5,8 @@ import { requireFeaturePermission } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic'; // 禁用缓存
 
+export const runtime = 'nodejs';
+
 export async function GET(request: NextRequest) {
   try {
     const authResult = await requireFeaturePermission(request, 'web_live', '无权限访问网络直播');

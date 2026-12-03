@@ -19,6 +19,8 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+export const runtime = 'nodejs';
+
 interface RawCalendarItem {
   id?: number;
   name?: string;

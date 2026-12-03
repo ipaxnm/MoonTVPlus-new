@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getConfig } from '@/lib/config';
@@ -7,6 +8,8 @@ import {
   getTMDBTVDetails,
   searchTMDBMulti,
 } from '@/lib/tmdb.client';
+
+export const runtime = 'nodejs';
 
 // 服务器端缓存（内存）
 const searchCache = new Map<

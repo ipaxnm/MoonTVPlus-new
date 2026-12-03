@@ -1,7 +1,10 @@
+export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 
 import { fetchBangumiFromServer } from '@/lib/bangumi.server';
 import { getConfig } from '@/lib/config';
+
+export const runtime = 'nodejs';
 
 export async function GET() {
   try {

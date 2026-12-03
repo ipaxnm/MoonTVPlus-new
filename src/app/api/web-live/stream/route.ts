@@ -1,5 +1,8 @@
+export const dynamic = 'force-dynamic';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+
+export const runtime = 'nodejs';
 
 import { requireFeaturePermission } from '@/lib/permissions';
 

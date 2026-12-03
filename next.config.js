@@ -154,7 +154,57 @@ const createNextConfig = (phase) => {
       net: false,
       tls: false,
       crypto: false,
+      zlib: false,
+      path: false,
+      buffer: false,
+      stream: false,
+      process: false,
+      assert: false,
+      util: false,
+      events: false,
+      http: false,
+      https: false,
+      os: false,
+      fs: false,
+      dgram: false,
+      dns: false,
+      child_process: false,
+      cluster: false,
+      inspector: false,
+      module: false,
+      readline: false,
+      repl: false,
+      timers: false,
+      url: false,
+      v8: false,
+      vm: false,
+      wasi: false,
+      worker_threads: false,
+      perf_hooks: false,
     };
+
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      'node:crypto': false,
+      'node:dgram': false,
+      'node:dns': false,
+      'node:fs': false,
+      'node:path': false,
+      'node:stream': false,
+      'node:buffer': false,
+      'node:process': false,
+    };
+
+    // Externalize all node: protocol URIs so webpack doesn't try to resolve them
+    config.externals = [
+      ...(Array.isArray(config.externals) ? config.externals : [config.externals].filter(Boolean)),
+      function (context, request, callback) {
+        if (/^node:/.test(request)) {
+          return callback(null, 'commonjs ' + request);
+        }
+        callback();
+      },
+    ];
 
     // Cloudflare 使用 D1，不需要把 better-sqlite3 原生模块带入 Worker 产物。
     if (isEdgeBuild) {

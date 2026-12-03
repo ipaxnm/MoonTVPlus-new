@@ -16,6 +16,8 @@ let doubanCache: { data: any; timestamp: number } | null = null;
 
 export const dynamic = 'force-dynamic';
 
+export const runtime = 'nodejs';
+
 export async function GET() {
   try {
     // 获取配置

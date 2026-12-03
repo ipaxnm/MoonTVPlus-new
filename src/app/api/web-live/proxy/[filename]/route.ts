@@ -1,6 +1,9 @@
+export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { requireFeaturePermission } from '@/lib/permissions';
+
+export const runtime = 'nodejs';
 
 function getBaseUrl(url: string): string {
   const urlObj = new URL(url);
