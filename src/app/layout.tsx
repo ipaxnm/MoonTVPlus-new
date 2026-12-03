@@ -180,6 +180,7 @@ export default async function RootLayout({
     type: 'movie' | 'tv';
     query: string;
   }[];
+    try {
   if (storageType !== 'localstorage') {
     const cookieStore = await cookies();
     const authInfo = parseAuthInfo(cookieStore.get('auth')?.value);
@@ -316,6 +317,9 @@ export default async function RootLayout({
           ? config.SiteConfig.LocalSettingsSyncMode
           : 'off';
       }
+    }
+    } catch (e) {
+      console.error("[Layout] D1 config block failed:", e);
     }
 
   // 将运行时配置注入到全局 window 对象，供客户端在运行时读取
