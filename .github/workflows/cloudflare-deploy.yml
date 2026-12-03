@@ -233,9 +233,9 @@ jobs:
 
       - name: Set Pages environment variables
         run: |
-          wrangler pages project env-vars set my-tvs USERNAME "${{ secrets.USERNAME }}"
-          wrangler pages project env-vars set my-tvs PASSWORD "${{ secrets.PASSWORD }}"
-          wrangler pages project env-vars set my-tvs NEXT_PUBLIC_STORAGE_TYPE "${{ secrets.NEXT_PUBLIC_STORAGE_TYPE }}"
+          wrangler pages env-vars set my-tvs USERNAME "${{ secrets.USERNAME }}"
+          wrangler pages env-vars set my-tvs PASSWORD "${{ secrets.PASSWORD }}"
+          wrangler pages env-vars set my-tvs NEXT_PUBLIC_STORAGE_TYPE "${{ secrets.NEXT_PUBLIC_STORAGE_TYPE }}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
