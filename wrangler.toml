@@ -1,8 +1,7 @@
-name = "mytv"
-main = "./cloudflare-worker.ts"
+name = "my-tvs"
+pages_build_output_dir = ".open-next/assets"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".open-next"
 
 # D1 數據庫綁定
 [[d1_databases]]
@@ -14,22 +13,11 @@ database_id = "d8ade4ed-78bc-47e1-a413-65599353910e"
 [[durable_objects.bindings]]
 name = "WATCH_ROOM"
 class_name = "WatchRoomHub"
+script_name = "my-tvs"
 
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["WatchRoomHub"]
-
-# 定時任務
-[triggers]
-crons = ["0 1 * * *"]
-
-# 注意：[vars] 必須留在文件最後。
-# cloudflare-deploy.yml 是用 `echo >> wrangler.toml` 追加環境變數的，
-# 追加的變量會落在文件末尾 —— 只有 [vars] 在最後它們才會進 [vars]。
 [vars]
 NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
-CRON_WAIT_FOR_COMPLETION = "true"
 # 登入驗證（localstorage 模式）
 USERNAME = "Admin"
 PASSWORD = "Admin@1234567890"

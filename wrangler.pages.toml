@@ -1,0 +1,27 @@
+name = "my-tvs"
+pages_build_output_dir = ".open-next/assets"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 數據庫綁定
+[[d1_databases]]
+binding = "DB"
+database_name = "moontvplus"
+database_id = "d8ade4ed-78bc-47e1-a413-65599353910e"
+
+# Durable Objects：觀影室 hub
+[[durable_objects.bindings]]
+name = "WATCH_ROOM"
+class_name = "WatchRoomHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WatchRoomHub"]
+
+# 注意：[vars] 必須留在文件最後。
+[vars]
+NODE_ENV = "production"
+BUILD_TARGET = "cloudflare"
+# 登入驗證（localstorage 模式）
+USERNAME = "Admin"
+PASSWORD = "Admin@1234567890"
