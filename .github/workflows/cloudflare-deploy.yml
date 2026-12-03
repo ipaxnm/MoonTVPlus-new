@@ -187,8 +187,13 @@ jobs:
       - name: Build for Cloudflare
         run: pnpm run build:cloudflare
 
-      - name: Prepare Pages deployment (copy worker to assets)
-        run: cp .open-next/worker.js .open-next/assets/_worker.js
+      - name: Prepare Pages deployment (copy worker and dependencies to assets)
+        run: |
+          cp .open-next/worker.js .open-next/assets/_worker.js
+          cp -r .open-next/.build .open-next/assets/
+          cp -r .open-next/cloudflare .open-next/assets/
+          cp -r .open-next/middleware .open-next/assets/
+          cp -r .open-next/server-functions .open-next/assets/
 
       - name: Install Wrangler
         run: pnpm add -g wrangler@4.60.0
