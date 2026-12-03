@@ -195,6 +195,9 @@ jobs:
           cp -r .open-next/middleware .open-next/assets/
           cp -r .open-next/server-functions .open-next/assets/
 
+      - name: Patch _worker.js for static asset serving
+        run: bash scripts/patch-worker.sh
+
       - name: Install Wrangler
         run: pnpm add -g wrangler@4.60.0
 
