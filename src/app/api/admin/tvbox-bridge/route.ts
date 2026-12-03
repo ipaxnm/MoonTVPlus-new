@@ -8,6 +8,7 @@ import { getAuthInfoFromCookie } from '@/lib/auth';
 import { getConfig, setCachedConfig } from '@/lib/config';
 import { db } from '@/lib/db';
 import {
+  type TVBoxBridgeEndpoint,
   getTVBoxBridgeBiliCredential,
   getTVBoxBridgeEndpoint,
   getTVBoxBridgeNetdiskCredentials,
@@ -19,6 +20,7 @@ import {
   setTVBoxBridgeNetdiskCredential,
 } from '@/lib/tvbox-bridge.server';
 import {
+  getActiveTVBoxBridgeConfigUrl,
   isTVBoxBridgeLocalSite,
   TVBoxBridgeSiteInfo,
 } from '@/lib/tvbox-bridge.shared';
@@ -61,9 +63,20 @@ async function patchBridgeConfig(patch: Record<string, any>) {
   config.TVBoxBridgeConfig.BaseUrl = normalizeApiBaseUrl(
     config.TVBoxBridgeConfig.BaseUrl
   );
+  const bridge = config.TVBoxBridgeConfig;
+  const hasConfigUrl = Boolean(bridge.ConfigUrl?.trim());
+  if (!hasConfigUrl) {
+    bridge.SelectedDepotUrl = '';
+    bridge.Depot = null;
+  }
+  if (!bridge.Enabled || !hasConfigUrl) {
+    bridge.Sites = [];
+    bridge.BlockedLocalSites = [];
+  }
+  if (!getActiveTVBoxBridgeConfigUrl(bridge)) clearTVBoxLiveSources(config);
   await db.saveAdminConfig(config);
   await setCachedConfig(config);
-  return config.TVBoxBridgeConfig;
+  return bridge;
 }
 
 /** 更新已发现的站点，保留视频源管理中保存的开关与权重。 */
@@ -103,6 +116,20 @@ function buildSiteCatalog(
   return { Sites, BlockedLocalSites: Array.from(blocked) };
 }
 
+async function getAdminBridgeStatus(endpoint: TVBoxBridgeEndpoint) {
+  const status = await getTVBoxBridgeStatus(endpoint);
+  const bridge = (await getConfig()).TVBoxBridgeConfig;
+  if (!status || getActiveTVBoxBridgeConfigUrl(bridge)) return status;
+
+  return {
+    ...status,
+    configLoaded: false,
+    configUrl: null,
+    sites: 0,
+    loadedSites: [],
+  };
+}
+
 /**
  * GET /api/admin/tvbox-bridge
  * 面板首屏数据：本地配置 + 桥接状态 + 当前配置的站点列表。
@@ -117,7 +144,9 @@ export async function GET(request: NextRequest) {
     const config = await getConfig();
     let local = config.TVBoxBridgeConfig || null;
 
-    const endpoint = await getTVBoxBridgeEndpoint();
+    const endpoint = await getTVBoxBridgeEndpoint({
+      requireSubscription: false,
+    });
     if (!endpoint) {
       return NextResponse.json(
         { config: local, endpoint: null, status: null, sites: [] },
@@ -125,20 +154,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const status = await getTVBoxBridgeStatus(endpoint);
+    const status = await getAdminBridgeStatus(endpoint);
     let sites: TVBoxBridgeSiteInfo[] = [];
     let catalogChanged = false;
     if (status?.configLoaded) {
       try {
         sites = await listTVBoxBridgeSites(endpoint);
         const latest = (await getConfig()).TVBoxBridgeConfig;
-        const catalog = buildSiteCatalog(sites, latest);
-        catalogChanged =
-          JSON.stringify(catalog.Sites) !==
-            JSON.stringify(latest?.Sites || []) ||
-          JSON.stringify(catalog.BlockedLocalSites) !==
-            JSON.stringify(latest?.BlockedLocalSites || []);
-        if (catalogChanged) local = await patchBridgeConfig(catalog);
+        if (getActiveTVBoxBridgeConfigUrl(latest)) {
+          const catalog = buildSiteCatalog(sites, latest);
+          catalogChanged =
+            JSON.stringify(catalog.Sites) !==
+              JSON.stringify(latest?.Sites || []) ||
+            JSON.stringify(catalog.BlockedLocalSites) !==
+              JSON.stringify(latest?.BlockedLocalSites || []);
+          if (catalogChanged) local = await patchBridgeConfig(catalog);
+        } else {
+          sites = [];
+        }
       } catch (error) {
         console.warn('[TVBoxBridgeAdmin] 获取站点列表失败:', error);
       }
@@ -195,7 +228,9 @@ export async function POST(request: NextRequest) {
           ])
         );
       }
-      if (typeof body.ConfigUrl === 'string') patch.ConfigUrl = body.ConfigUrl;
+      if (typeof body.ConfigUrl === 'string') {
+        patch.ConfigUrl = body.ConfigUrl.trim();
+      }
       if (typeof body.SelectedDepotUrl === 'string') {
         patch.SelectedDepotUrl = body.SelectedDepotUrl;
       }
@@ -204,7 +239,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, config: saved });
     }
 
-    const endpoint = await getTVBoxBridgeEndpoint();
+    const endpoint = await getTVBoxBridgeEndpoint({
+      requireSubscription: action === 'sites' || action === 'site-load',
+    });
     if (!endpoint) {
       return NextResponse.json(
         { error: 'TVBox 桥接未启用或未填写地址' },
@@ -213,7 +250,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'status') {
-      const status = await getTVBoxBridgeStatus(endpoint);
+      const status = await getAdminBridgeStatus(endpoint);
       if (!status) {
         return NextResponse.json({ error: '桥接不可达' }, { status: 502 });
       }
@@ -223,6 +260,9 @@ export async function POST(request: NextRequest) {
     if (action === 'sites') {
       const sites = await listTVBoxBridgeSites(endpoint);
       const local = (await getConfig()).TVBoxBridgeConfig;
+      if (!getActiveTVBoxBridgeConfigUrl(local)) {
+        return NextResponse.json({ success: true, sites: [] });
+      }
       await patchBridgeConfig(buildSiteCatalog(sites, local));
       return NextResponse.json({ success: true, sites });
     }
@@ -232,24 +272,23 @@ export async function POST(request: NextRequest) {
      * 桥接成功后自己持久化快照，本地不重复拉取。
      */
     if (action === 'load-config') {
-      const url = String(body.url || '').trim();
-      if (!url) {
+      const configUrl = typeof body.url === 'string' ? body.url.trim() : '';
+      if (!configUrl) {
         return NextResponse.json({ error: '请填写配置地址' }, { status: 400 });
       }
 
-      const result = await loadTVBoxBridgeConfig(endpoint, url);
+      const result = await loadTVBoxBridgeConfig(endpoint, configUrl);
 
       if (result.kind === 'depot') {
         // 保留多仓地址与列表，选定具体仓库后仍可恢复选择。
         await patchBridgeConfig({
-          ConfigUrl: url,
+          ConfigUrl: configUrl,
           SelectedDepotUrl: '',
           Depot: {
-            configUrl: result.configUrl || url,
+            configUrl: result.configUrl || configUrl,
             entries: result.entries || [],
           },
         });
-        await clearTVBoxLiveSources();
         return NextResponse.json({ success: true, result });
       }
 
@@ -257,7 +296,7 @@ export async function POST(request: NextRequest) {
       const catalog = buildSiteCatalog(result.sites || [], local);
 
       await patchBridgeConfig({
-        ConfigUrl: url,
+        ConfigUrl: configUrl,
         SelectedDepotUrl: '',
         Depot: null,
         ...catalog,
@@ -287,7 +326,6 @@ export async function POST(request: NextRequest) {
             entries: result.entries || [],
           },
         });
-        await clearTVBoxLiveSources();
         return NextResponse.json({ success: true, result });
       }
 
