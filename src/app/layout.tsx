@@ -9,6 +9,7 @@ import './globals.css';
 import { resolveAnimeScheduleDataSourceSetting } from '@/lib/anime-schedule-source';
 import { parseAuthInfo } from '@/lib/auth';
 import { getConfig } from '@/lib/config';
+import type { AdminConfig } from '@/lib/admin.types';
 import { getUserFeatureAccess } from '@/lib/permissions';
 import { listEnabledSourceScripts } from '@/lib/source-script';
 
@@ -158,7 +159,7 @@ export default async function RootLayout({
   // 特殊源名单：供客户端按入口隔离收藏与播放记录。
   // 入口开关是本机 cookie，与存储模式无关，所以 localstorage 模式也要注入；
   // getConfig() 有模块级缓存，generateMetadata 里已经调过一次，这里不产生额外读取。
-  let config: any = null;
+  let config: AdminConfig | null = null;
   try {
     config = await getConfig();
   } catch (e) {
