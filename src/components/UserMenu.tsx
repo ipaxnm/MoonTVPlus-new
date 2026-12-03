@@ -3133,6 +3133,18 @@ export const UserMenu: React.FC = () => {
             <span className='font-medium'>TV应用资源</span>
           </button>
 
+          {/* TVAPP GitHub 连结按钮 */}
+          <button
+            onClick={() => {
+              window.open('https://github.com/youhunwl/TVAPP', '_blank');
+              setIsOpen(false);
+            }}
+            className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-sm'
+          >
+            <ExternalLink className='w-4 h-4 text-gray-500 dark:text-gray-400' />
+            <span className='font-medium'>TVAPP GitHub 连结</span>
+          </button>
+
           {/* 分割线 */}
           <div className='my-1 border-t border-gray-200 dark:border-gray-700'></div>
 
