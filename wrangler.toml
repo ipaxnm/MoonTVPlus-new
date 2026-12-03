@@ -6,6 +6,9 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
+USERNAME = "Admin"
+PASSWORD = "Admin@1234567890"
+NEXT_PUBLIC_STORAGE_TYPE = "D1"
 # USERNAME and PASSWORD are injected from GitHub secrets via workflow
 
 # D1 數據庫綁定（Pages Functions 支援 D1）
