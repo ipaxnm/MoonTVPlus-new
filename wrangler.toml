@@ -13,3 +13,6 @@ BUILD_TARGET = "cloudflare"
 binding = "DB"
 database_name = "moontvplus"
 database_id = "d8ade4ed-78bc-47e1-a413-65599353910e"
+# 登入認證
+USERNAME = "Admin"
+PASSWORD = "Admin@1234567890"

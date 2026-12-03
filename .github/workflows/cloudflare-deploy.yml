@@ -76,8 +76,9 @@ jobs:
       - name: Configure D1 Database in wrangler.toml
         run: |
           STORAGE_TYPE="${{ secrets.NEXT_PUBLIC_STORAGE_TYPE }}"
+          STORAGE_TYPE_LOWER="$(echo "$STORAGE_TYPE" | tr '[:upper:]' '[:lower:]')"
 
-          if [ "$STORAGE_TYPE" != "d1" ]; then
+          if [ "$STORAGE_TYPE_LOWER" != "d1" ]; then
             echo "Storage type is not d1 (current: $STORAGE_TYPE), removing D1 database configuration"
             # Remove the entire [[d1_databases]] section including the comment
             sed -i '/^# D1 数据库绑定$/,/^database_id = .*$/d' wrangler.toml
@@ -204,8 +205,9 @@ jobs:
       - name: Run D1 Database Migrations
         run: |
           STORAGE_TYPE="${{ secrets.NEXT_PUBLIC_STORAGE_TYPE }}"
+          STORAGE_TYPE_LOWER="$(echo "$STORAGE_TYPE" | tr '[:upper:]' '[:lower:]')"
 
-          if [ "$STORAGE_TYPE" != "d1" ]; then
+          if [ "$STORAGE_TYPE_LOWER" != "d1" ]; then
             echo "Storage type is not d1 (current: $STORAGE_TYPE), skipping D1 migrations"
             exit 0
           fi
