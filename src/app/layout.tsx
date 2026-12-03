@@ -33,9 +33,14 @@ export const runtime = 'nodejs';
 // 动态生成 metadata，支持配置更新后的标题变化
 export async function generateMetadata(): Promise<Metadata> {
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
-  const config = await getConfig();
+  let config: AdminConfig | null = null;
+  try {
+    config = await getConfig();
+  } catch (e) {
+    console.error('[Metadata] getConfig failed:', e);
+  }
   let siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'MoonTVPlus';
-  if (storageType !== 'localstorage') {
+  if (storageType !== 'localstorage' && config) {
     siteName = config.SiteConfig.SiteName;
   }
 
