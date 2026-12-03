@@ -7,3 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
 # USERNAME and PASSWORD are injected from GitHub secrets via workflow
+
+# D1 數據庫綁定（Pages Functions 支援 D1）
+[[d1_databases]]
+binding = "DB"
+database_name = "moontvplus"
+database_id = "d8ade4ed-78bc-47e1-a413-65599353910e"
