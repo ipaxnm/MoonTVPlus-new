@@ -3124,7 +3124,7 @@ export const UserMenu: React.FC = () => {
           {/* TV应用资源按钮 */}
           <button
             onClick={() => {
-              router.push('/apps');
+              router.push('/tvapp');
               setIsOpen(false);
             }}
             className='w-full px-3 py-2 text-left flex items-center gap-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-sm'
