@@ -911,7 +911,7 @@ function HomeClient() {
                     className='w-full flex items-center justify-center px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium rounded transition-colors'
                   >
                     下载
-                  </div>
+                  </Link>
                 </div>
               ))}
             </div>
