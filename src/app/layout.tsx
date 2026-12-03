@@ -158,7 +158,13 @@ export default async function RootLayout({
   // 特殊源名单：供客户端按入口隔离收藏与播放记录。
   // 入口开关是本机 cookie，与存储模式无关，所以 localstorage 模式也要注入；
   // getConfig() 有模块级缓存，generateMetadata 里已经调过一次，这里不产生额外读取。
-  const specialSourceApis = (await getConfig()).SpecialSourceApis || [];
+  let config: any = null;
+  try {
+    config = await getConfig();
+  } catch (e) {
+    console.error('[Layout] getConfig failed, falling back to defaults:', e);
+  }
+  const specialSourceApis = config?.SpecialSourceApis || [];
   let userFeatureAccess =
     storageType === 'localstorage'
       ? await getUserFeatureAccess(process.env.USERNAME || 'localstorage-owner')
@@ -173,137 +179,138 @@ export default async function RootLayout({
     const authInfo = parseAuthInfo(cookieStore.get('auth')?.value);
     userFeatureAccess = await getUserFeatureAccess(authInfo?.username);
 
-    const config = await getConfig();
-    siteName = config.SiteConfig.SiteName;
-    announcement = config.SiteConfig.Announcement;
-    announcementDisplayMode =
-      config.SiteConfig.AnnouncementDisplayMode === 'every' ? 'every' : 'once';
+    if (config) {
+        siteName = config.SiteConfig.SiteName;
+        announcement = config.SiteConfig.Announcement;
+      announcementDisplayMode =
+        config.SiteConfig.AnnouncementDisplayMode === 'every' ? 'every' : 'once';
 
-    doubanProxyType = config.SiteConfig.DoubanProxyType;
-    doubanProxy = config.SiteConfig.DoubanProxy;
-    doubanImageProxyType = config.SiteConfig.DoubanImageProxyType;
-    doubanImageProxy = config.SiteConfig.DoubanImageProxy;
-    disableYellowFilter = config.SiteConfig.DisableYellowFilter;
-    customCategories = config.CustomCategories.filter(
-      (category) => !category.disabled
-    ).map((category) => ({
-      name: category.name || '',
-      type: category.type,
-      query: category.query,
-    }));
-    fluidSearch = config.SiteConfig.FluidSearch;
-    enableComments = config.SiteConfig.EnableComments;
-    danmakuAutoLoadDefault = config.SiteConfig.DanmakuAutoLoadDefault !== false;
-    recommendationDataSource =
-      config.SiteConfig.RecommendationDataSource || 'Mixed';
-    tmdbApiKey = config.SiteConfig.TMDBApiKey || '';
-    tmdbImageBaseUrl =
-      config.SiteConfig.TMDBImageBaseUrl || 'https://image.tmdb.org';
-    bangumiDataSource = config.SiteConfig.BangumiDataSource || 'direct';
-    animeScheduleDataSource = resolveAnimeScheduleDataSourceSetting(
-      config.SiteConfig.AnimeScheduleDataSource
-    );
-    bangumiCustomBaseUrl = config.SiteConfig.BangumiCustomBaseUrl || '';
-    bangumiCustomImageBaseUrl = config.SiteConfig.BangumiCustomImageBaseUrl || '';
-    bangumiApiBaseUrl =
-      config.SiteConfig.BangumiApiBaseUrl || 'https://api.bgm.tv';
-    bangumiImageBaseUrl = config.SiteConfig.BangumiImageBaseUrl || '';
-    loginBackgroundImage = config.ThemeConfig?.loginBackgroundImage || '';
-    registerBackgroundImage = config.ThemeConfig?.registerBackgroundImage || '';
-    homeBackgroundImage = config.ThemeConfig?.homeBackgroundImage || '';
-    progressThumbType = config.ThemeConfig?.progressThumbType || 'default';
-    progressThumbPresetId = config.ThemeConfig?.progressThumbPresetId || '';
-    progressThumbCustomUrl = config.ThemeConfig?.progressThumbCustomUrl || '';
-    // 白名单兜底：值异常时回落到魔法阵（现行默认），避免三种款式都不显示
-    loadingStyle =
-      config.ThemeConfig?.loadingStyle === 'classic' ||
-      config.ThemeConfig?.loadingStyle === 'grid' ||
-      config.ThemeConfig?.loadingStyle === 'talisman'
-        ? config.ThemeConfig.loadingStyle
-        : 'talisman';
-    // 白名单兜底：值异常时回落到默认锦旗徽章
-    rateBadgeStyle =
-      config.ThemeConfig?.rateBadgeStyle === 'default' ||
-      config.ThemeConfig?.rateBadgeStyle === 'flag' ||
-      config.ThemeConfig?.rateBadgeStyle === 'medal'
-        ? config.ThemeConfig.rateBadgeStyle
-        : 'flag';
-    enableRegistration = config.SiteConfig.EnableRegistration || false;
-    requireRegistrationInviteCode =
-      config.SiteConfig.RequireRegistrationInviteCode || false;
-    loginRequireTurnstile = config.SiteConfig.LoginRequireTurnstile || false;
-    registrationRequireTurnstile =
-      config.SiteConfig.RegistrationRequireTurnstile || false;
-    turnstileSiteKey = config.SiteConfig.TurnstileSiteKey || '';
-    enableOIDCLogin = config.SiteConfig.EnableOIDCLogin || false;
-    enableOIDCRegistration = config.SiteConfig.EnableOIDCRegistration || false;
-    oidcButtonText = config.SiteConfig.OIDCButtonText || '';
-    telegramLoginEnabled = Boolean(
-      config.TelegramConfig?.enabled &&
-      config.TelegramConfig?.loginEnabled &&
-      (config.TelegramConfig?.botToken || process.env.TELEGRAM_BOT_TOKEN) &&
-      (config.TelegramConfig?.botUsername || process.env.TELEGRAM_BOT_USERNAME)
-    );
-    telegramBotUsername = config.TelegramConfig?.botUsername || process.env.TELEGRAM_BOT_USERNAME || '';
-    // AI配置
-    aiEnabled = config.AIConfig?.Enabled || false;
-    aiEnableHomepageEntry = config.AIConfig?.EnableHomepageEntry || false;
-    aiEnableVideoCardEntry = config.AIConfig?.EnableVideoCardEntry || false;
-    aiEnablePlayPageEntry = config.AIConfig?.EnablePlayPageEntry || false;
-    aiEnableComments = config.AIConfig?.EnableAIComments || false;
-    aiDefaultMessageNoVideo = config.AIConfig?.DefaultMessageNoVideo || '';
-    aiDefaultMessageWithVideo = config.AIConfig?.DefaultMessageWithVideo || '';
-    // 求片功能配置
-    enableMovieRequest = config.SiteConfig.EnableMovieRequest ?? true;
-    // 网络直播功能配置
-    liveEnabled = (config.LiveConfig || []).some((source) => !source.disabled);
-    webLiveEnabled = config.WebLiveEnabled ?? false;
-    // 自定义去广告代码版本号
-    customAdFilterVersion = config.SiteConfig?.CustomAdFilterVersion || 0;
-    // 流量统计配置
-    analyticsEnabled = config.SiteConfig?.AnalyticsEnabled || false;
-    analyticsProvider = config.SiteConfig?.AnalyticsProvider || 'umami';
-    analyticsScriptUrl = config.SiteConfig?.AnalyticsScriptUrl || '';
-    analyticsWebsiteId = config.SiteConfig?.AnalyticsWebsiteId || '';
-    analyticsCustomScript = config.SiteConfig?.AnalyticsCustomScript || '';
-    // 音乐功能配置
-    musicFeatureEnabled = config.MusicConfig?.Enabled || false;
-    musicProxyEnabled = config.MusicConfig?.ProxyEnabled ?? true;
-    // 漫画功能配置
-    suwayomiEnabled = !!(
-      config.SuwayomiConfig?.Enabled && config.SuwayomiConfig?.ServerURL
-    );
-    // 电子书功能配置
-    const opdsConfig = config.OPDSConfig;
-    // 电子书馆同时支持 OPDS 与 Legado。Legado 源通过订阅单独配置，
-    // 不一定会出现在 OPDS Sources 中；入口应由“启用电子书馆”开关控制。
-    booksEnabled = !!opdsConfig?.Enabled;
-    // 高级推荐功能配置：存在已启用视频源脚本时显示
-    advancedRecommendationEnabled =
-      (await listEnabledSourceScripts()).length > 0;
-    // 检查是否启用了 OpenList 功能
-    openListEnabled = !!(
-      config.OpenListConfig?.Enabled &&
-      config.OpenListConfig?.URL &&
-      config.OpenListConfig?.Username &&
-      config.OpenListConfig?.Password
-    );
-    // 检查是否启用了 Emby 功能（支持多源）
-    embyEnabled = !!(
-      config.EmbyConfig?.Sources &&
-      config.EmbyConfig.Sources.length > 0 &&
-      config.EmbyConfig.Sources.some((s) => s.enabled && s.ServerURL)
-    );
-    // 检查是否启用了小雅功能
-    xiaoyaEnabled = !!(
-      config.XiaoyaConfig?.Enabled && config.XiaoyaConfig?.ServerURL
-    );
-    localSettingsSyncMode =
-      config.SiteConfig?.LocalSettingsSyncMode === 'manual' ||
-      config.SiteConfig?.LocalSettingsSyncMode === 'auto'
-        ? config.SiteConfig.LocalSettingsSyncMode
-        : 'off';
-  }
+      doubanProxyType = config.SiteConfig.DoubanProxyType;
+      doubanProxy = config.SiteConfig.DoubanProxy;
+      doubanImageProxyType = config.SiteConfig.DoubanImageProxyType;
+      doubanImageProxy = config.SiteConfig.DoubanImageProxy;
+      disableYellowFilter = config.SiteConfig.DisableYellowFilter;
+      customCategories = config.CustomCategories.filter(
+        (category) => !category.disabled
+      ).map((category) => ({
+        name: category.name || '',
+        type: category.type,
+        query: category.query,
+      }));
+      fluidSearch = config.SiteConfig.FluidSearch;
+      enableComments = config.SiteConfig.EnableComments;
+      danmakuAutoLoadDefault = config.SiteConfig.DanmakuAutoLoadDefault !== false;
+      recommendationDataSource =
+        config.SiteConfig.RecommendationDataSource || 'Mixed';
+      tmdbApiKey = config.SiteConfig.TMDBApiKey || '';
+      tmdbImageBaseUrl =
+        config.SiteConfig.TMDBImageBaseUrl || 'https://image.tmdb.org';
+      bangumiDataSource = config.SiteConfig.BangumiDataSource || 'direct';
+      animeScheduleDataSource = resolveAnimeScheduleDataSourceSetting(
+        config.SiteConfig.AnimeScheduleDataSource
+      );
+      bangumiCustomBaseUrl = config.SiteConfig.BangumiCustomBaseUrl || '';
+      bangumiCustomImageBaseUrl = config.SiteConfig.BangumiCustomImageBaseUrl || '';
+      bangumiApiBaseUrl =
+        config.SiteConfig.BangumiApiBaseUrl || 'https://api.bgm.tv';
+      bangumiImageBaseUrl = config.SiteConfig.BangumiImageBaseUrl || '';
+      loginBackgroundImage = config.ThemeConfig?.loginBackgroundImage || '';
+      registerBackgroundImage = config.ThemeConfig?.registerBackgroundImage || '';
+      homeBackgroundImage = config.ThemeConfig?.homeBackgroundImage || '';
+      progressThumbType = config.ThemeConfig?.progressThumbType || 'default';
+      progressThumbPresetId = config.ThemeConfig?.progressThumbPresetId || '';
+      progressThumbCustomUrl = config.ThemeConfig?.progressThumbCustomUrl || '';
+      // 白名单兜底：值异常时回落到魔法阵（现行默认），避免三种款式都不显示
+      loadingStyle =
+        config.ThemeConfig?.loadingStyle === 'classic' ||
+        config.ThemeConfig?.loadingStyle === 'grid' ||
+        config.ThemeConfig?.loadingStyle === 'talisman'
+          ? config.ThemeConfig.loadingStyle
+          : 'talisman';
+      // 白名单兜底：值异常时回落到默认锦旗徽章
+      rateBadgeStyle =
+        config.ThemeConfig?.rateBadgeStyle === 'default' ||
+        config.ThemeConfig?.rateBadgeStyle === 'flag' ||
+        config.ThemeConfig?.rateBadgeStyle === 'medal'
+          ? config.ThemeConfig.rateBadgeStyle
+          : 'flag';
+      enableRegistration = config.SiteConfig.EnableRegistration || false;
+      requireRegistrationInviteCode =
+        config.SiteConfig.RequireRegistrationInviteCode || false;
+      loginRequireTurnstile = config.SiteConfig.LoginRequireTurnstile || false;
+      registrationRequireTurnstile =
+        config.SiteConfig.RegistrationRequireTurnstile || false;
+      turnstileSiteKey = config.SiteConfig.TurnstileSiteKey || '';
+      enableOIDCLogin = config.SiteConfig.EnableOIDCLogin || false;
+      enableOIDCRegistration = config.SiteConfig.EnableOIDCRegistration || false;
+      oidcButtonText = config.SiteConfig.OIDCButtonText || '';
+      telegramLoginEnabled = Boolean(
+        config.TelegramConfig?.enabled &&
+        config.TelegramConfig?.loginEnabled &&
+        (config.TelegramConfig?.botToken || process.env.TELEGRAM_BOT_TOKEN) &&
+        (config.TelegramConfig?.botUsername || process.env.TELEGRAM_BOT_USERNAME)
+      );
+      telegramBotUsername = config.TelegramConfig?.botUsername || process.env.TELEGRAM_BOT_USERNAME || '';
+      // AI配置
+      aiEnabled = config.AIConfig?.Enabled || false;
+      aiEnableHomepageEntry = config.AIConfig?.EnableHomepageEntry || false;
+      aiEnableVideoCardEntry = config.AIConfig?.EnableVideoCardEntry || false;
+      aiEnablePlayPageEntry = config.AIConfig?.EnablePlayPageEntry || false;
+      aiEnableComments = config.AIConfig?.EnableAIComments || false;
+      aiDefaultMessageNoVideo = config.AIConfig?.DefaultMessageNoVideo || '';
+      aiDefaultMessageWithVideo = config.AIConfig?.DefaultMessageWithVideo || '';
+      // 求片功能配置
+      enableMovieRequest = config.SiteConfig.EnableMovieRequest ?? true;
+      // 网络直播功能配置
+      liveEnabled = (config.LiveConfig || []).some((source) => !source.disabled);
+      webLiveEnabled = config.WebLiveEnabled ?? false;
+      // 自定义去广告代码版本号
+      customAdFilterVersion = config.SiteConfig?.CustomAdFilterVersion || 0;
+      // 流量统计配置
+      analyticsEnabled = config.SiteConfig?.AnalyticsEnabled || false;
+      analyticsProvider = config.SiteConfig?.AnalyticsProvider || 'umami';
+      analyticsScriptUrl = config.SiteConfig?.AnalyticsScriptUrl || '';
+      analyticsWebsiteId = config.SiteConfig?.AnalyticsWebsiteId || '';
+      analyticsCustomScript = config.SiteConfig?.AnalyticsCustomScript || '';
+      // 音乐功能配置
+      musicFeatureEnabled = config.MusicConfig?.Enabled || false;
+      musicProxyEnabled = config.MusicConfig?.ProxyEnabled ?? true;
+      // 漫画功能配置
+      suwayomiEnabled = !!(
+        config.SuwayomiConfig?.Enabled && config.SuwayomiConfig?.ServerURL
+      );
+      // 电子书功能配置
+      const opdsConfig = config.OPDSConfig;
+      // 电子书馆同时支持 OPDS 与 Legado。Legado 源通过订阅单独配置，
+      // 不一定会出现在 OPDS Sources 中；入口应由“启用电子书馆”开关控制。
+      booksEnabled = !!opdsConfig?.Enabled;
+      // 高级推荐功能配置：存在已启用视频源脚本时显示
+      advancedRecommendationEnabled =
+        (await listEnabledSourceScripts()).length > 0;
+      // 检查是否启用了 OpenList 功能
+      openListEnabled = !!(
+        config.OpenListConfig?.Enabled &&
+        config.OpenListConfig?.URL &&
+        config.OpenListConfig?.Username &&
+        config.OpenListConfig?.Password
+      );
+      // 检查是否启用了 Emby 功能（支持多源）
+      embyEnabled = !!(
+        config.EmbyConfig?.Sources &&
+        config.EmbyConfig.Sources.length > 0 &&
+        config.EmbyConfig.Sources.some((s) => s.enabled && s.ServerURL)
+      );
+      // 检查是否启用了小雅功能
+      xiaoyaEnabled = !!(
+        config.XiaoyaConfig?.Enabled && config.XiaoyaConfig?.ServerURL
+      );
+      localSettingsSyncMode =
+        config.SiteConfig?.LocalSettingsSyncMode === 'manual' ||
+        config.SiteConfig?.LocalSettingsSyncMode === 'auto'
+          ? config.SiteConfig.LocalSettingsSyncMode
+          : 'off';
+      }
+    }
 
   // 将运行时配置注入到全局 window 对象，供客户端在运行时读取
   const runtimeStorageType =
