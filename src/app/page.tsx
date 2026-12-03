@@ -22,6 +22,7 @@ import { getDoubanCategories } from '@/lib/douban.client';
 import { getTMDBImageUrl, TMDBItem } from '@/lib/tmdb.client';
 import { DoubanItem } from '@/lib/types';
 import { base58Encode, processImageUrl } from '@/lib/utils';
+import { TVAppResource, TVAPP_RESOURCES } from '@/lib/tvapp-resources';
 
 import AIChatPanel from '@/components/AIChatPanel';
 import BannerCarousel from '@/components/BannerCarousel';
@@ -62,6 +63,7 @@ function HomeClient() {
     { id: 'hotTvShows', name: '热门剧集', enabled: true, order: 3 },
     { id: 'hotVarietyShows', name: '热门综艺', enabled: true, order: 4 },
     { id: 'upcomingContent', name: '即将上映', enabled: true, order: 5 },
+    { id: 'tvappResources', name: 'TV应用资源', enabled: true, order: 6 },
   ]);
   const [homeBannerEnabled, setHomeBannerEnabled] = useState(true);
   const [homeContinueWatchingEnabled, setHomeContinueWatchingEnabled] =
@@ -872,6 +874,47 @@ function HomeClient() {
                 </div>
               ))}
             </ScrollableRow>
+          </section>
+        );
+
+      case 'tvappResources':
+        return (
+          <section key='tvappResources' className='mb-8'>
+            <div className='mb-4 flex items-center justify-between'>
+              <h2 className='text-xl font-bold text-gray-800 dark:text-gray-200'>
+                📱 TV应用资源
+              </h2>
+              <Link
+                href='/apps'
+                className='flex items-center text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+              >
+                浏览全部
+                <ChevronRight className='w-4 h-4 ml-1' />
+              </Link>
+            </div>
+            <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3'>
+              {TVAPP_RESOURCES.slice(0, 12).map((app: TVAppResource) => (
+                <div
+                  key={app.name}
+                  className='bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3 hover:shadow-md transition-shadow'
+                >
+                  <div className='text-xs font-medium text-gray-900 dark:text-gray-100 mb-1 truncate'>
+                    {app.name}
+                  </div>
+                  <div className='text-[10px] text-gray-500 dark:text-gray-400 mb-2 truncate'>
+                    {app.version}
+                  </div>
+                  <Link
+                    href={app.downloadUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='w-full flex items-center justify-center px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-medium rounded transition-colors'
+                  >
+                    下载
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
         );
 
