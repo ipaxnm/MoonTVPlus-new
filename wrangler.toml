@@ -18,6 +18,4 @@ script_name = "my-tvs"
 [vars]
 NODE_ENV = "production"
 BUILD_TARGET = "cloudflare"
-# 登入驗證（localstorage 模式）
-USERNAME = "Admin"
-PASSWORD = "Admin@1234567890"
+# USERNAME and PASSWORD are injected from GitHub secrets via workflow

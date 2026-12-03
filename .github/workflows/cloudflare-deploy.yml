@@ -98,6 +98,9 @@ jobs:
           # 同时兼容仓库变量(vars.VARS)与仓库密钥(secrets.VARS)。
           VARS: ${{ vars.VARS || secrets.VARS }}
         run: |
+          # Ensure wrangler.toml ends with a newline before appending
+          echo "" >> wrangler.toml
+          
           # Function to append variable to wrangler.toml if it has a value
           append_var() {
             local var_name=$1
